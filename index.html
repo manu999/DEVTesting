@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- BUG #1: Page title does not correctly describe the page content -->
+  <title>TechStore - Login</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #333;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: #1a1a2e;
+      color: #fff;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      gap: 16px;
+    }
+    header h1 { font-size: 1.5rem; letter-spacing: 1px; flex-shrink: 0; }
+    header h1 span { color: #e94560; }
+
+    nav { display: flex; align-items: center; flex: 1; }
+    nav a {
+      color: #ccc;
+      text-decoration: none;
+      margin-left: 18px;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: #fff; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Language selector */
+    .lang-select {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      outline: none;
+      transition: background 0.2s;
+    }
+    .lang-select:hover { background: rgba(255,255,255,0.2); }
+    .lang-select option { background: #1a1a2e; color: #fff; }
+
+    .cart-btn {
+      background: #e94560;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .cart-count {
+      background: #ffd700;
+      color: #000;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      margin-left: 4px;
+    }
+
+    /* ===== BANNER ===== */
+    .banner {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff;
+      text-align: center;
+      padding: 48px 24px;
+    }
+    .banner h2 { font-size: 2rem; margin-bottom: 10px; }
+    .banner p { color: #aaa; margin-bottom: 20px; }
+    .banner input {
+      padding: 10px 16px;
+      width: 320px;
+      border-radius: 4px 0 0 4px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .banner button {
+      padding: 10px 18px;
+      background: #e94560;
+      color: #fff;
+      border: none;
+      border-radius: 0 4px 4px 0;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+    }
+
+    /* ===== PRODUCTS ===== */
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      border-left: 4px solid #e94560;
+      padding-left: 10px;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .toolbar select {
+      padding: 6px 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .product-card {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    }
+    .product-img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: #eee;
+    }
+    .product-info { padding: 14px; }
+    .product-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+    .product-price {
+      color: #e94560;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .product-old-price {
+      text-decoration: line-through;
+      color: #999;
+      font-size: 0.85rem;
+      margin-left: 6px;
+    }
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .qty-row label { font-size: 0.8rem; color: #666; }
+    .qty-row input {
+      width: 56px;
+      padding: 4px 6px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+    .btn-add {
+      width: 100%;
+      padding: 9px;
+      background: #1a1a2e;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+    .btn-add:hover { background: #e94560; }
+
+    /* BUG #14: "Buy Now" button — white text on white background, completely invisible */
+    .btn-buy-now {
+      width: 100%;
+      padding: 9px;
+      background: #ffffff;
+      color: #ffffff;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+    .card-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+    .card-box h3 {
+      font-size: 1rem;
+      margin-bottom: 14px;
+      color: #1a1a2e;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.82rem; color: #555; margin-bottom: 4px; }
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="tel"],
+    .form-group input[type="date"],
+    .form-group input[type="number"],
+    .form-group input[type="password"],
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color: #e94560; }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 10px;
+      background: #e94560;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 8px;
+      background: transparent;
+      color: #e94560;
+      border: 1px solid #e94560;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    /* Cart */
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.85rem;
+    }
+    .cart-item-name { flex: 1; }
+    .cart-item-price { color: #e94560; font-weight: 600; margin-left: 8px; }
+    .cart-item-remove {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 4px;
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 2px solid #eee;
+    }
+    .btn-clear-cart {
+      width: 100%;
+      padding: 7px;
+      background: #ff4444;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+
+    /* Promo */
+    .promo-row { display: flex; gap: 8px; margin-top: 8px; }
+    .promo-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    .promo-row button {
+      padding: 7px 12px;
+      background: #1a1a2e;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .promo-msg { font-size: 0.8rem; margin-top: 6px; }
+    .promo-msg.ok { color: green; }
+    .promo-msg.err { color: red; }
+
+    /* ===== CHECKOUT ===== */
+    .checkout-section {
+      max-width: 1200px;
+      margin: 0 auto 30px;
+      padding: 0 20px;
+    }
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .checkout-grid .full { grid-column: 1 / -1; }
+    .alert {
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .alert-error   { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #1a1a2e;
+      color: #888;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.82rem;
+      margin-top: 20px;
+    }
+    footer a { color: #e94560; text-decoration: none; }
+
+    /* ===== EVALUATOR GUIDE ===== */
+    #evaluator-guide {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 9999;
+      overflow-y: auto;
+      padding: 40px;
+    }
+    #evaluator-guide .guide-inner {
+      background: #fff;
+      border-radius: 8px;
+      padding: 32px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    #evaluator-guide h2 { color: #e94560; margin-bottom: 20px; }
+    #evaluator-guide table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    #evaluator-guide th { background: #1a1a2e; color: #fff; padding: 10px 12px; text-align: left; }
+    #evaluator-guide td { padding: 9px 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+    #evaluator-guide tr:nth-child(even) td { background: #f9f9f9; }
+    .sev-critical { color: #c00; font-weight: bold; }
+    .sev-high     { color: #e67e00; font-weight: bold; }
+    .sev-medium   { color: #0070c0; font-weight: bold; }
+    .sev-low      { color: #555; }
+    .close-guide {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: #e94560;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-func  { background:#fdecea; color:#c00; }
+    .badge-ui    { background:#e8f4fd; color:#0070c0; }
+    .badge-val   { background:#fff3cd; color:#856404; }
+    .badge-ux    { background:#e8f8e8; color:#2e7d32; }
+    .badge-access{ background:#f3e5f5; color:#6a1b9a; }
+
+    /* ===== EVALUATOR PANEL ===== */
+    .eval-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      background: #f4f6f9;
+      border: 1px solid #dde;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .eval-header .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 200px;
+    }
+    .eval-header label { font-size: 0.82rem; color: #555; font-weight: 600; }
+    .eval-header input[type="text"] {
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .eval-header input[type="text"]:focus { border-color: #e94560; }
+    .eval-score-box {
+      background: #1a1a2e;
+      color: #fff;
+      border-radius: 8px;
+      padding: 12px 20px;
+      text-align: center;
+      min-width: 130px;
+    }
+    .eval-score-box .score-num { font-size: 1.8rem; font-weight: 700; color: #ffd700; }
+    .eval-score-box .score-label { font-size: 0.78rem; color: #aaa; }
+    .eval-score-box .score-level { font-size: 0.82rem; margin-top: 4px; font-weight: 600; }
+    .btn-export {
+      padding: 10px 20px;
+      background: #e94560;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .btn-export:hover { background: #c73652; }
+    .btn-copy-results {
+      padding: 10px 20px;
+      background: #1a1a2e;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .btn-copy-results:hover { background: #2e2e50; }
+    #evaluator-guide table input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+      accent-color: #e94560;
+    }
+    #evaluator-guide tr.found td { background: #e8f8e8 !important; }
+  </style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <h1>Tech<span>Store</span></h1>
+  <nav>
+    <a href="#" data-i18n="nav_home">Home</a>
+    <a href="#" data-i18n="nav_products">Products</a>
+    <a href="#" data-i18n="nav_offers">Offers</a>
+    <!-- BUG #15: Link opens in same tab — should open in new tab (missing target="_blank") -->
+    <a href="https://www.techstore-soporte.com" data-i18n="nav_support">Support</a>
+  </nav>
+  <div class="header-right">
+    <select class="lang-select" id="lang-selector" onchange="setLanguage(this.value)" aria-label="Language">
+      <option value="en" selected>🇺🇸 English</option>
+      <option value="es">🇦🇷 Español</option>
+      <option value="pt">🇧🇷 Português</option>
+    </select>
+    <button class="cart-btn" onclick="toggleCartPanel()">
+      🛒 <span data-i18n="cart_btn">Cart</span>
+      <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ===== BANNER ===== -->
+<div class="banner">
+  <h2 data-i18n="banner_title">The best tech products at the best price</h2>
+  <p data-i18n="banner_subtitle">More than 5,000 products available. Free shipping on orders over $50,000</p>
+  <div>
+    <!-- BUG #8: Search is case-sensitive — "laptop" does not find "Laptop" -->
+    <input type="text" id="search-input"
+           data-i18n-placeholder="search_placeholder"
+           placeholder="Search products..."
+           oninput="searchProducts()" />
+    <button onclick="searchProducts()" data-i18n="search_btn">Search</button>
+  </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main-container">
+
+  <!-- PRODUCTS -->
+  <div>
+    <div class="toolbar">
+      <span class="section-title" data-i18n="catalog_title">Product Catalog</span>
+      <!-- BUG #7: Sort "price low→high" comparison is inverted -->
+      <select id="sort-select" onchange="sortProducts()">
+        <option value=""          data-i18n="sort_default"   >Sort by</option>
+        <option value="price-asc" data-i18n="sort_price_asc" >Price: low to high</option>
+        <option value="price-desc"data-i18n="sort_price_desc">Price: high to low</option>
+        <option value="name-asc"  data-i18n="sort_name_asc"  >Name A-Z</option>
+      </select>
+    </div>
+    <div class="products-grid" id="products-grid"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- LOGIN -->
+    <div class="card-box">
+      <h3>🔐 <span data-i18n="login_title">Sign In</span></h3>
+      <div class="form-group">
+        <label for="login-email" data-i18n="login_email_label">Email address</label>
+        <!-- BUG #9: Email accepts invalid formats with no real validation -->
+        <input type="email" id="login-email"
+               data-i18n-placeholder="login_email_ph"
+               placeholder="user@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="login-pass" data-i18n="login_pass_label">Password</label>
+        <!-- BUG #1: type="text" — password is shown in plain text -->
+        <input type="text" id="login-pass"
+               data-i18n-placeholder="login_pass_ph"
+               placeholder="Enter your password" />
+      </div>
+      <!-- BUG #16: label is NOT linked to checkbox (missing for attribute) -->
+      <div class="remember-row">
+        <input type="checkbox" id="remember" />
+        <label data-i18n="login_remember">Remember me on this device</label>
+      </div>
+      <button class="btn-primary" onclick="doLogin()" data-i18n="login_btn">Sign In</button>
+      <button class="btn-secondary" data-i18n="login_forgot">Forgot your password?</button>
+      <div id="login-msg" style="margin-top:8px; font-size:0.82rem;"></div>
+    </div>
+
+    <!-- CART -->
+    <div class="card-box" id="cart-panel">
+      <h3>🛒 <span data-i18n="cart_title">My Cart</span></h3>
+      <div id="cart-items-list">
+        <p style="color:#999; font-size:0.85rem;" data-i18n="cart_empty">Your cart is empty</p>
+      </div>
+      <div class="cart-total" id="cart-total-row" style="display:none;">
+        <span data-i18n="cart_total_label">Total:</span>
+        <span id="cart-total">$0</span>
+      </div>
+      <div style="margin-top:14px;">
+        <label style="font-size:0.82rem; color:#555;" data-i18n="promo_label">Discount code</label>
+        <div class="promo-row">
+          <input type="text" id="promo-code"
+                 data-i18n-placeholder="promo_placeholder"
+                 placeholder="e.g. PROMO10" />
+          <button onclick="applyPromo()" data-i18n="promo_btn">Apply</button>
+        </div>
+        <div class="promo-msg" id="promo-msg"></div>
+      </div>
+      <!-- BUG #19: Clears cart without any confirmation dialog -->
+      <button class="btn-clear-cart" onclick="clearCart()" data-i18n="cart_clear">🗑 Clear cart</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== CHECKOUT ===== -->
+<div class="checkout-section">
+  <div class="card-box">
+    <h3>📦 <span data-i18n="checkout_title">Shipping &amp; Payment Form</span></h3>
+    <div id="checkout-alerts"></div>
+    <div class="checkout-grid">
+
+      <div class="form-group">
+        <label for="ch-name"><span data-i18n="ch_name_label">Full name</span> *</label>
+        <input type="text" id="ch-name"
+               data-i18n-placeholder="ch_name_ph" placeholder="John Doe" />
+      </div>
+      <div class="form-group">
+        <label for="ch-email"><span data-i18n="ch_email_label">Email</span> *</label>
+        <!-- BUG #9b: type="text" — no format validation on checkout email -->
+        <input type="text" id="ch-email"
+               data-i18n-placeholder="ch_email_ph" placeholder="john@email.com" />
+      </div>
+      <div class="form-group">
+        <label for="ch-phone"><span data-i18n="ch_phone_label">Phone</span> *</label>
+        <!-- BUG #10: Accepts letters — no numeric restriction -->
+        <input type="text" id="ch-phone"
+               data-i18n-placeholder="ch_phone_ph" placeholder="555-1234-5678" />
+      </div>
+      <div class="form-group">
+        <label for="ch-postal"><span data-i18n="ch_postal_label">ZIP / Postal code</span> *</label>
+        <!-- BUG #12: No maxlength — accepts unlimited characters -->
+        <input type="text" id="ch-postal"
+               data-i18n-placeholder="ch_postal_ph" placeholder="10001" />
+      </div>
+      <div class="form-group full">
+        <label for="ch-address"><span data-i18n="ch_address_label">Address</span> *</label>
+        <input type="text" id="ch-address"
+               data-i18n-placeholder="ch_address_ph" placeholder="123 Main St, New York" />
+      </div>
+      <div class="form-group">
+        <label for="ch-date"><span data-i18n="ch_date_label">Preferred delivery date</span> *</label>
+        <!-- BUG #11: Allows past dates — no min attribute -->
+        <input type="date" id="ch-date" />
+      </div>
+      <div class="form-group">
+        <label for="ch-payment"><span data-i18n="ch_payment_label">Payment method</span> *</label>
+        <select id="ch-payment">
+          <option value=""         data-i18n="ch_payment_select"  >Select...</option>
+          <option value="credit"   data-i18n="ch_payment_credit"  >Credit card</option>
+          <option value="debit"    data-i18n="ch_payment_debit"   >Debit card</option>
+          <option value="transfer" data-i18n="ch_payment_transfer">Bank transfer</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label for="ch-notes" data-i18n="ch_notes_label">Additional notes</label>
+        <textarea id="ch-notes" rows="3"
+                  data-i18n-placeholder="ch_notes_ph"
+                  placeholder="Special delivery instructions..."></textarea>
+      </div>
+      <div class="full">
+        <!-- BUG #5: Submits with empty required fields (no real validation block) -->
+        <!-- BUG #17: Success message always shown even when form has errors -->
+        <button class="btn-primary" onclick="submitCheckout()" data-i18n="checkout_submit">Confirm Order</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <!-- BUG #20: Copyright year is 2020 — should be 2026 -->
+  <p>© 2020 TechStore. <span data-i18n="footer_rights">All rights reserved.</span> |
+    <a href="#" data-i18n="footer_terms">Terms &amp; Conditions</a> |
+    <a href="#" data-i18n="footer_privacy">Privacy Policy</a>
+  </p>
+  <p style="margin-top:6px;" data-i18n="footer_tagline">Made with ❤️ so QA engineers can find bugs</p>
+</footer>
+
+<!-- ===== EVALUATOR GUIDE (hidden — open URL with ?guia=evaluador) ===== -->
+<div id="evaluator-guide">
+  <div class="guide-inner">
+    <button class="close-guide" onclick="document.getElementById('evaluator-guide').style.display='none'">✕ Close guide</button>
+    <h2>📋 Evaluator Guide — Intentional Bug List</h2>
+    <p style="margin-bottom:16px; font-size:0.88rem; color:#555;">
+      This page contains <strong>20 intentional bugs</strong>. A <strong>Junior</strong> should find ≥10,
+      <strong>Semi-Senior</strong> ≥14, and <strong>Senior</strong> all 20 with correct severity classification.
+    </p>
+
+    <!-- Candidate panel -->
+    <div class="eval-header">
+      <div class="field-group">
+        <label for="candidate-name">👤 Candidate name</label>
+        <input type="text" id="candidate-name" placeholder="e.g. María García" />
+      </div>
+      <div class="field-group">
+        <label for="eval-date">📅 Evaluation date</label>
+        <input type="text" id="eval-date" placeholder="e.g. 2026-05-21" />
+      </div>
+      <div class="eval-score-box">
+        <div class="score-num" id="live-score">0</div>
+        <div class="score-label">/ 140 pts</div>
+        <div class="score-level" id="live-level">—</div>
+      </div>
+      <button class="btn-export" onclick="exportPDF()">⬇ Export PDF</button>
+      <button class="btn-copy-results" onclick="copyResults()">📋 Copy summary</button>
+    </div>
+    <h3 style="margin-bottom:10px; font-size:1rem;">Severity Scale</h3>
+    <p style="font-size:0.82rem; margin-bottom:16px;">
+      <span class="sev-critical">Critical</span>: Blocks main flow or exposes security risk. &nbsp;|&nbsp;
+      <span class="sev-high">High</span>: Important feature broken, no workaround. &nbsp;|&nbsp;
+      <span class="sev-medium">Medium</span>: Incorrect behavior, user not fully blocked. &nbsp;|&nbsp;
+      <span class="sev-low">Low</span>: Minor visual or UX issue.
+    </p>
+    <table>
+      <thead>
+        <tr><th>✓</th><th>#</th><th>Bug Description</th><th>Type</th><th>Severity</th><th>Where to find it</th><th>Score</th></tr>
+      </thead>
+      <tbody>
+        <tr id="bug-row-1"><td><input type="checkbox" data-score="10" onchange="updateScore(this,1)"></td><td>1</td><td>Password field is <code>type="text"</code> — shows password in plain text</td><td><span class="badge badge-func">Functional</span> <span class="badge badge-access">Security</span></td><td class="sev-critical">Critical</td><td>Sidebar → Login → Password field</td><td>10</td></tr>
+        <tr id="bug-row-2"><td><input type="checkbox" data-score="10" onchange="updateScore(this,2)"></td><td>2</td><td>"Add to cart" on <strong>Product 2</strong> (Headphones Pro) does nothing (broken event)</td><td><span class="badge badge-func">Functional</span></td><td class="sev-critical">Critical</td><td>Product card #2</td><td>10</td></tr>
+        <tr id="bug-row-3"><td><input type="checkbox" data-score="8" onchange="updateScore(this,3)"></td><td>3</td><td>Cart badge always shows <code>total − 1</code> (off-by-one bug)</td><td><span class="badge badge-func">Functional</span></td><td class="sev-high">High</td><td>Header → cart icon badge</td><td>8</td></tr>
+        <tr id="bug-row-4"><td><input type="checkbox" data-score="8" onchange="updateScore(this,4)"></td><td>4</td><td>Promo "PROMO10" applies 20% discount but message says 10%</td><td><span class="badge badge-func">Functional</span></td><td class="sev-high">High</td><td>Sidebar → discount code field</td><td>8</td></tr>
+        <tr id="bug-row-5"><td><input type="checkbox" data-score="10" onchange="updateScore(this,5)"></td><td>5</td><td>Checkout submits with all required fields empty</td><td><span class="badge badge-val">Validation</span></td><td class="sev-critical">Critical</td><td>Checkout → "Confirm Order" button</td><td>10</td></tr>
+        <tr id="bug-row-6"><td><input type="checkbox" data-score="8" onchange="updateScore(this,6)"></td><td>6</td><td>Quantity field allows negative values (e.g. −5) → negative prices</td><td><span class="badge badge-val">Validation</span></td><td class="sev-high">High</td><td>Any product card → Qty input</td><td>8</td></tr>
+        <tr id="bug-row-7"><td><input type="checkbox" data-score="6" onchange="updateScore(this,7)"></td><td>7</td><td>"Price: low to high" sort actually sorts high to low (comparison inverted)</td><td><span class="badge badge-func">Functional</span></td><td class="sev-medium">Medium</td><td>Toolbar → Sort dropdown</td><td>6</td></tr>
+        <tr id="bug-row-8"><td><input type="checkbox" data-score="6" onchange="updateScore(this,8)"></td><td>8</td><td>Search is case-sensitive: "laptop" ≠ "Laptop"</td><td><span class="badge badge-func">Functional</span></td><td class="sev-medium">Medium</td><td>Banner → search field</td><td>6</td></tr>
+        <tr id="bug-row-9"><td><input type="checkbox" data-score="8" onchange="updateScore(this,9)"></td><td>9</td><td>Checkout email field is <code>type="text"</code> — any string accepted</td><td><span class="badge badge-val">Validation</span></td><td class="sev-high">High</td><td>Checkout → Email field</td><td>8</td></tr>
+        <tr id="bug-row-10"><td><input type="checkbox" data-score="6" onchange="updateScore(this,10)"></td><td>10</td><td>Phone field accepts letters (no numeric restriction)</td><td><span class="badge badge-val">Validation</span></td><td class="sev-medium">Medium</td><td>Checkout → Phone field</td><td>6</td></tr>
+        <tr id="bug-row-11"><td><input type="checkbox" data-score="6" onchange="updateScore(this,11)"></td><td>11</td><td>Delivery date allows past dates (no <code>min</code> attribute)</td><td><span class="badge badge-val">Validation</span></td><td class="sev-medium">Medium</td><td>Checkout → Delivery date</td><td>6</td></tr>
+        <tr id="bug-row-12"><td><input type="checkbox" data-score="4" onchange="updateScore(this,12)"></td><td>12</td><td>ZIP code field has no <code>maxlength</code> — unlimited characters</td><td><span class="badge badge-val">Validation</span></td><td class="sev-low">Low</td><td>Checkout → ZIP code field</td><td>4</td></tr>
+        <tr id="bug-row-13"><td><input type="checkbox" data-score="6" onchange="updateScore(this,13)"></td><td>13</td><td><strong>Product 4</strong> (Smart TV) has a broken image (invalid src)</td><td><span class="badge badge-ui">UI</span></td><td class="sev-medium">Medium</td><td>Product catalog → Smart TV card</td><td>6</td></tr>
+        <tr id="bug-row-14"><td><input type="checkbox" data-score="8" onchange="updateScore(this,14)"></td><td>14</td><td>"Buy Now" button is invisible — white text on white background</td><td><span class="badge badge-ui">UI</span> <span class="badge badge-access">Accessibility</span></td><td class="sev-high">High</td><td>All product cards → secondary button</td><td>8</td></tr>
+        <tr id="bug-row-15"><td><input type="checkbox" data-score="4" onchange="updateScore(this,15)"></td><td>15</td><td>"Support" link opens in same tab (missing <code>target="_blank"</code>)</td><td><span class="badge badge-ux">UX</span></td><td class="sev-low">Low</td><td>Header → "Support" link</td><td>4</td></tr>
+        <tr id="bug-row-16"><td><input type="checkbox" data-score="4" onchange="updateScore(this,16)"></td><td>16</td><td>"Remember me" label not linked to checkbox (missing <code>for</code>)</td><td><span class="badge badge-access">Accessibility</span></td><td class="sev-low">Low</td><td>Sidebar → Login → checkbox</td><td>4</td></tr>
+        <tr id="bug-row-17"><td><input type="checkbox" data-score="8" onchange="updateScore(this,17)"></td><td>17</td><td>Success message always shows even when form has validation errors</td><td><span class="badge badge-ux">UX</span> <span class="badge badge-func">Functional</span></td><td class="sev-high">High</td><td>Checkout → submit with invalid data</td><td>8</td></tr>
+        <tr id="bug-row-18"><td><input type="checkbox" data-score="4" onchange="updateScore(this,18)"></td><td>18</td><td>No visual feedback when adding product to cart (no toast/animation)</td><td><span class="badge badge-ux">UX</span></td><td class="sev-low">Low</td><td>Any product → "Add to cart"</td><td>4</td></tr>
+        <tr id="bug-row-19"><td><input type="checkbox" data-score="6" onchange="updateScore(this,19)"></td><td>19</td><td>"Clear cart" removes all items without confirmation</td><td><span class="badge badge-ux">UX</span></td><td class="sev-medium">Medium</td><td>Sidebar → Cart → "Clear cart"</td><td>6</td></tr>
+        <tr id="bug-row-20"><td><input type="checkbox" data-score="2" onchange="updateScore(this,20)"></td><td>20</td><td>Footer shows "© 2020" — current year is 2026</td><td><span class="badge badge-ui">UI</span></td><td class="sev-low">Low</td><td>Page footer</td><td>2</td></tr>
+        <tr><td></td><td colspan="5" style="text-align:right; font-weight:bold;">Maximum total score:</td><td style="font-weight:bold; color:#e94560;">140</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:24px; padding:16px; background:#f9f9f9; border-radius:6px; font-size:0.88rem;">
+      <h3 style="margin-bottom:10px;">📊 Evaluation Criteria</h3>
+      <ul style="padding-left:18px; line-height:1.8;">
+        <li><strong>120–140 pts:</strong> Senior — found and classified almost all bugs correctly</li>
+        <li><strong>80–119 pts:</strong> Semi-Senior — found main functional &amp; validation bugs</li>
+        <li><strong>40–79 pts:</strong> Junior — found the most obvious bugs</li>
+        <li><strong>&lt;40 pts:</strong> Needs further QA training</li>
+      </ul>
+      <p style="margin-top:10px;"><strong>Bonus (+10 pts):</strong> Candidate writes ≥3 formal test cases (Precondition · Steps · Expected Result · Actual Result).</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// TRANSLATIONS
+// ============================================================
+const translations = {
+  en: {
+    nav_home:"Home", nav_products:"Products", nav_offers:"Offers", nav_support:"Support",
+    cart_btn:"Cart",
+    banner_title:"The best tech products at the best price",
+    banner_subtitle:"More than 5,000 products available. Free shipping on orders over $50,000",
+    search_placeholder:"Search products...", search_btn:"Search",
+    catalog_title:"Product Catalog",
+    sort_default:"Sort by", sort_price_asc:"Price: low to high",
+    sort_price_desc:"Price: high to low", sort_name_asc:"Name A-Z",
+    product_qty:"Qty.", product_add:"+ Add to cart", product_buy:"Buy Now",
+    login_title:"Sign In", login_email_label:"Email address",
+    login_email_ph:"user@example.com", login_pass_label:"Password",
+    login_pass_ph:"Enter your password",
+    login_remember:"Remember me on this device",
+    login_btn:"Sign In", login_forgot:"Forgot your password?",
+    login_error:"Please fill in all fields.", login_ok:"✓ Signed in successfully",
+    cart_title:"My Cart", cart_empty:"Your cart is empty", cart_total_label:"Total:",
+    promo_label:"Discount code", promo_placeholder:"e.g. PROMO10", promo_btn:"Apply",
+    promo_ok:"✓ Code applied: 10% discount",
+    promo_free_shipping:"✓ Free shipping applied",
+    promo_invalid:"✗ Invalid or expired code",
+    cart_clear:"🗑 Clear cart",
+    checkout_title:"Shipping & Payment Form",
+    ch_name_label:"Full name", ch_name_ph:"John Doe",
+    ch_email_label:"Email", ch_email_ph:"john@email.com",
+    ch_phone_label:"Phone", ch_phone_ph:"555-1234-5678",
+    ch_postal_label:"ZIP / Postal code", ch_postal_ph:"10001",
+    ch_address_label:"Address", ch_address_ph:"123 Main St, New York",
+    ch_date_label:"Preferred delivery date",
+    ch_payment_label:"Payment method", ch_payment_select:"Select...",
+    ch_payment_credit:"Credit card", ch_payment_debit:"Debit card",
+    ch_payment_transfer:"Bank transfer",
+    ch_notes_label:"Additional notes", ch_notes_ph:"Special delivery instructions...",
+    checkout_submit:"Confirm Order",
+    checkout_success:"✅ Order confirmed! We will send you an email with the details.",
+    checkout_err_name:"Full name is required.",
+    checkout_err_email:"Email is required.",
+    checkout_err_phone:"Phone is required.",
+    checkout_err_postal:"ZIP code is required.",
+    checkout_err_address:"Address is required.",
+    checkout_err_date:"Delivery date is required.",
+    checkout_err_payment:"Payment method is required.",
+    footer_rights:"All rights reserved.",
+    footer_terms:"Terms & Conditions", footer_privacy:"Privacy Policy",
+    footer_tagline:"Made with ❤️ so QA engineers can find bugs",
+    no_products:"No products found.",
+  },
+  es: {
+    nav_home:"Inicio", nav_products:"Productos", nav_offers:"Ofertas", nav_support:"Soporte",
+    cart_btn:"Carrito",
+    banner_title:"Los mejores productos tech al mejor precio",
+    banner_subtitle:"Más de 5.000 productos disponibles. Envío gratis en compras mayores a $50.000",
+    search_placeholder:"Buscar productos...", search_btn:"Buscar",
+    catalog_title:"Catálogo de Productos",
+    sort_default:"Ordenar por", sort_price_asc:"Precio: menor a mayor",
+    sort_price_desc:"Precio: mayor a menor", sort_name_asc:"Nombre A-Z",
+    product_qty:"Cant.", product_add:"+ Agregar al carrito", product_buy:"Comprar Ahora",
+    login_title:"Iniciar Sesión", login_email_label:"Correo electrónico",
+    login_email_ph:"usuario@ejemplo.com", login_pass_label:"Contraseña",
+    login_pass_ph:"Ingresá tu contraseña",
+    login_remember:"Recordarme en este dispositivo",
+    login_btn:"Ingresar", login_forgot:"¿Olvidaste tu contraseña?",
+    login_error:"Por favor completá todos los campos.", login_ok:"✓ Sesión iniciada correctamente",
+    cart_title:"Mi Carrito", cart_empty:"Tu carrito está vacío", cart_total_label:"Total:",
+    promo_label:"Código de descuento", promo_placeholder:"Ej: PROMO10", promo_btn:"Aplicar",
+    promo_ok:"✓ Código aplicado: 10% de descuento",
+    promo_free_shipping:"✓ Envío gratis aplicado",
+    promo_invalid:"✗ Código inválido o expirado",
+    cart_clear:"🗑 Vaciar carrito",
+    checkout_title:"Formulario de Envío y Pago",
+    ch_name_label:"Nombre completo", ch_name_ph:"Juan Pérez",
+    ch_email_label:"Email", ch_email_ph:"juan@email.com",
+    ch_phone_label:"Teléfono", ch_phone_ph:"11-1234-5678",
+    ch_postal_label:"Código Postal", ch_postal_ph:"1414",
+    ch_address_label:"Dirección", ch_address_ph:"Av. Corrientes 1234, CABA",
+    ch_date_label:"Fecha de entrega preferida",
+    ch_payment_label:"Método de pago", ch_payment_select:"Seleccionar...",
+    ch_payment_credit:"Tarjeta de crédito", ch_payment_debit:"Tarjeta de débito",
+    ch_payment_transfer:"Transferencia bancaria",
+    ch_notes_label:"Notas adicionales", ch_notes_ph:"Instrucciones especiales de entrega...",
+    checkout_submit:"Confirmar Pedido",
+    checkout_success:"✅ ¡Pedido confirmado con éxito! Te enviaremos un email con los detalles.",
+    checkout_err_name:"El nombre es obligatorio.",
+    checkout_err_email:"El email es obligatorio.",
+    checkout_err_phone:"El teléfono es obligatorio.",
+    checkout_err_postal:"El código postal es obligatorio.",
+    checkout_err_address:"La dirección es obligatoria.",
+    checkout_err_date:"La fecha de entrega es obligatoria.",
+    checkout_err_payment:"El método de pago es obligatorio.",
+    footer_rights:"Todos los derechos reservados.",
+    footer_terms:"Términos y condiciones", footer_privacy:"Política de privacidad",
+    footer_tagline:"Hecho con ❤️ para que los QA encuentren bugs",
+    no_products:"No se encontraron productos.",
+  },
+  pt: {
+    nav_home:"Início", nav_products:"Produtos", nav_offers:"Ofertas", nav_support:"Suporte",
+    cart_btn:"Carrinho",
+    banner_title:"Os melhores produtos tech pelo melhor preço",
+    banner_subtitle:"Mais de 5.000 produtos disponíveis. Frete grátis em compras acima de $50.000",
+    search_placeholder:"Buscar produtos...", search_btn:"Buscar",
+    catalog_title:"Catálogo de Produtos",
+    sort_default:"Ordenar por", sort_price_asc:"Preço: menor para maior",
+    sort_price_desc:"Preço: maior para menor", sort_name_asc:"Nome A-Z",
+    product_qty:"Qtd.", product_add:"+ Adicionar ao carrinho", product_buy:"Comprar Agora",
+    login_title:"Entrar", login_email_label:"Endereço de e-mail",
+    login_email_ph:"usuario@exemplo.com", login_pass_label:"Senha",
+    login_pass_ph:"Digite sua senha",
+    login_remember:"Lembrar-me neste dispositivo",
+    login_btn:"Entrar", login_forgot:"Esqueceu sua senha?",
+    login_error:"Por favor, preencha todos os campos.", login_ok:"✓ Login realizado com sucesso",
+    cart_title:"Meu Carrinho", cart_empty:"Seu carrinho está vazio", cart_total_label:"Total:",
+    promo_label:"Código de desconto", promo_placeholder:"Ex: PROMO10", promo_btn:"Aplicar",
+    promo_ok:"✓ Código aplicado: 10% de desconto",
+    promo_free_shipping:"✓ Frete grátis aplicado",
+    promo_invalid:"✗ Código inválido ou expirado",
+    cart_clear:"🗑 Esvaziar carrinho",
+    checkout_title:"Formulário de Envio e Pagamento",
+    ch_name_label:"Nome completo", ch_name_ph:"João Silva",
+    ch_email_label:"E-mail", ch_email_ph:"joao@email.com",
+    ch_phone_label:"Telefone", ch_phone_ph:"11-91234-5678",
+    ch_postal_label:"CEP", ch_postal_ph:"01310-100",
+    ch_address_label:"Endereço", ch_address_ph:"Av. Paulista 1234, São Paulo",
+    ch_date_label:"Data de entrega preferida",
+    ch_payment_label:"Método de pagamento", ch_payment_select:"Selecionar...",
+    ch_payment_credit:"Cartão de crédito", ch_payment_debit:"Cartão de débito",
+    ch_payment_transfer:"Transferência bancária",
+    ch_notes_label:"Observações adicionais", ch_notes_ph:"Instruções especiais de entrega...",
+    checkout_submit:"Confirmar Pedido",
+    checkout_success:"✅ Pedido confirmado com sucesso! Enviaremos um e-mail com os detalhes.",
+    checkout_err_name:"O nome é obrigatório.",
+    checkout_err_email:"O e-mail é obrigatório.",
+    checkout_err_phone:"O telefone é obrigatório.",
+    checkout_err_postal:"O CEP é obrigatório.",
+    checkout_err_address:"O endereço é obrigatório.",
+    checkout_err_date:"A data de entrega é obrigatória.",
+    checkout_err_payment:"O método de pagamento é obrigatório.",
+    footer_rights:"Todos os direitos reservados.",
+    footer_terms:"Termos e Condições", footer_privacy:"Política de Privacidade",
+    footer_tagline:"Feito com ❤️ para que QAs encontrem bugs",
+    no_products:"Nenhum produto encontrado.",
+  }
+};
+
+// ============================================================
+// LANGUAGE ENGINE
+// ============================================================
+let currentLang = 'en';
+
+function t(key) {
+  return (translations[currentLang] && translations[currentLang][key])
+      || (translations['en']        && translations['en'][key])
+      || key;
+}
+
+function setLanguage(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+
+  // Static text nodes
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+
+  // Placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+
+  // <option> elements in sort & payment selects
+  document.querySelectorAll('#sort-select option[data-i18n], #ch-payment option[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+
+  // Re-render dynamic content with new language
+  renderProducts(currentList);
+  renderCart();
+}
+
+// ============================================================
+// DATA
+// ============================================================
+const products = [
+  { id:1, name:'UltraBook Laptop 15"',    price:285000, oldPrice:320000, img:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&q=80' },
+  { id:2, name:'Pro BT Headphones',        price:42000,  oldPrice:55000,  img:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80' },
+  { id:3, name:'RGB Ergonomic Mouse',      price:18500,  oldPrice:null,   img:'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&q=80' },
+  { id:4, name:'Smart TV 55" 4K',          price:420000, oldPrice:499000, img:'BROKEN_IMAGE_INTENTIONAL.jpg' }, // BUG #13
+  { id:5, name:'TKL Mechanical Keyboard', price:35000,  oldPrice:40000,  img:'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400&q=80' },
+  { id:6, name:'27" QHD 165Hz Monitor',   price:195000, oldPrice:230000, img:'https://images.unsplash.com/photo-1547119957-637f8679db1e?w=400&q=80' },
+];
+
+let currentList = [...products];
+let cart = [];
+let discount = 0;
+
+// ============================================================
+// RENDER PRODUCTS
+// ============================================================
+function renderProducts(list) {
+  currentList = list;
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = '';
+  if (list.length === 0) {
+    grid.innerHTML = `<p style="color:#999;">${t('no_products')}</p>`;
+    return;
+  }
+  list.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'product-card';
+    div.innerHTML = `
+      <img class="product-img" src="${p.img}" alt="${p.name}"
+           onerror="this.style.background='#ddd';" />
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">
+          $${p.price.toLocaleString('en-US')}
+          ${p.oldPrice ? `<span class="product-old-price">$${p.oldPrice.toLocaleString('en-US')}</span>` : ''}
+        </div>
+        <div class="qty-row">
+          <label>${t('product_qty')}</label>
+          <!-- BUG #6: min="" instead of min="1" — allows negative values -->
+          <input type="number" value="1" min="" id="qty-${p.id}" />
+        </div>
+        <button class="btn-add" id="btn-add-${p.id}">${t('product_add')}</button>
+        <button class="btn-buy-now">${t('product_buy')}</button>
+      </div>
+    `;
+    grid.appendChild(div);
+
+    const btn = div.querySelector(`#btn-add-${p.id}`);
+    if (p.id === 2) {
+      // BUG #2: Product 2 button event intentionally removed
+      btn.onclick = null;
+      btn.setAttribute('onclick', '');
+    } else {
+      btn.addEventListener('click', () => addToCart(p.id));
+    }
+  });
+}
+
+renderProducts(products);
+
+// ============================================================
+// SEARCH — BUG #8: case-sensitive (no .toLowerCase())
+// ============================================================
+function searchProducts() {
+  const term = document.getElementById('search-input').value;
+  const filtered = products.filter(p => p.name.includes(term));
+  renderProducts(filtered);
+}
+
+// ============================================================
+// SORT — BUG #7: price-asc comparison is inverted
+// ============================================================
+function sortProducts() {
+  const val = document.getElementById('sort-select').value;
+  let sorted = [...products];
+  if (val === 'price-asc')  sorted.sort((a, b) => b.price - a.price); // BUG: should be a - b
+  else if (val === 'price-desc') sorted.sort((a, b) => b.price - a.price);
+  else if (val === 'name-asc')   sorted.sort((a, b) => a.name.localeCompare(b.name));
+  renderProducts(sorted);
+}
+
+// ============================================================
+// CART
+// ============================================================
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const qty = parseInt(document.getElementById(`qty-${id}`).value) || 1;
+  const existing = cart.find(i => i.id === id);
+  if (existing) existing.qty += qty;
+  else cart.push({ id: product.id, name: product.name, price: product.price, qty });
+  renderCart();
+  updateCartCount();
+  // BUG #18: No visual feedback when adding to cart
+}
+
+// BUG #3: shows total - 1 instead of real total
+function updateCartCount() {
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cart-count').textContent = total - 1; // BUG
+}
+
+function renderCart() {
+  const list     = document.getElementById('cart-items-list');
+  const totalRow = document.getElementById('cart-total-row');
+  if (cart.length === 0) {
+    list.innerHTML = `<p style="color:#999; font-size:0.85rem;">${t('cart_empty')}</p>`;
+    totalRow.style.display = 'none';
+    return;
+  }
+  list.innerHTML = cart.map(i => `
+    <div class="cart-item">
+      <span class="cart-item-name">${i.name} x${i.qty}</span>
+      <span class="cart-item-price">$${(i.price * i.qty).toLocaleString('en-US')}</span>
+      <button class="cart-item-remove" onclick="removeFromCart(${i.id})">✕</button>
+    </div>
+  `).join('');
+  const subtotal   = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const finalTotal = subtotal * (1 - discount);
+  totalRow.style.display = 'flex';
+  document.getElementById('cart-total').textContent = '$' + Math.round(finalTotal).toLocaleString('en-US');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  renderCart();
+  updateCartCount();
+}
+
+// BUG #19: No confirmation before clearing
+function clearCart() {
+  cart = []; discount = 0;
+  document.getElementById('promo-msg').textContent = '';
+  renderCart();
+  updateCartCount();
+}
+
+function toggleCartPanel() {
+  document.getElementById('cart-panel').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ============================================================
+// PROMO — BUG #4: applies 20% but says 10%
+// ============================================================
+function applyPromo() {
+  const code = document.getElementById('promo-code').value.trim();
+  const msg  = document.getElementById('promo-msg');
+  if (code === 'PROMO10') {
+    discount = 0.20; // BUG: should be 0.10
+    msg.className = 'promo-msg ok';
+    msg.textContent = t('promo_ok'); // says 10% but 20% is applied
+  } else if (code === 'FREESHIP') {
+    msg.className = 'promo-msg ok';
+    msg.textContent = t('promo_free_shipping');
+  } else {
+    msg.className = 'promo-msg err';
+    msg.textContent = t('promo_invalid');
+  }
+  renderCart();
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass  = document.getElementById('login-pass').value;
+  const msg   = document.getElementById('login-msg');
+  if (!email || !pass) {
+    msg.style.color = 'red';
+    msg.textContent = t('login_error');
+    return;
+  }
+  msg.style.color = 'green';
+  msg.textContent = t('login_ok');
+}
+
+// ============================================================
+// CHECKOUT — BUG #5 + BUG #17
+// ============================================================
+function submitCheckout() {
+  const fields = [
+    { id:'ch-name',    errKey:'checkout_err_name' },
+    { id:'ch-email',   errKey:'checkout_err_email' },
+    { id:'ch-phone',   errKey:'checkout_err_phone' },
+    { id:'ch-postal',  errKey:'checkout_err_postal' },
+    { id:'ch-address', errKey:'checkout_err_address' },
+    { id:'ch-date',    errKey:'checkout_err_date' },
+    { id:'ch-payment', errKey:'checkout_err_payment' },
+  ];
+  const alertsEl = document.getElementById('checkout-alerts');
+  const errors = fields
+    .filter(f => !document.getElementById(f.id).value.trim())
+    .map(f => t(f.errKey));
+
+  // BUG #17: Success always shown regardless of errors
+  alertsEl.innerHTML = `<div class="alert alert-success">${t('checkout_success')}</div>`;
+  if (errors.length > 0) {
+    alertsEl.innerHTML += errors.map(e => `<div class="alert alert-error">⚠ ${e}</div>`).join('');
+  }
+  alertsEl.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ============================================================
+// EVALUATOR GUIDE
+// ============================================================
+const params = new URLSearchParams(window.location.search);
+if (params.get('guia') === 'evaluador') {
+  document.getElementById('evaluator-guide').style.display = 'block';
+  // Pre-fill today's date
+  document.getElementById('eval-date').value = new Date().toISOString().slice(0,10);
+}
+
+// Bug metadata for export
+const bugMeta = [
+  { id:1,  desc:'Password field type="text" — shows plain text password',           severity:'Critical', score:10 },
+  { id:2,  desc:'Add to cart on Product 2 does nothing (broken event)',               severity:'Critical', score:10 },
+  { id:3,  desc:'Cart badge shows total−1 (off-by-one)',                              severity:'High',     score:8  },
+  { id:4,  desc:'PROMO10 applies 20% but message says 10%',                          severity:'High',     score:8  },
+  { id:5,  desc:'Checkout submits with all required fields empty',                   severity:'Critical', score:10 },
+  { id:6,  desc:'Quantity allows negative values → negative prices',                  severity:'High',     score:8  },
+  { id:7,  desc:'Price low→high sort actually sorts high→low',                       severity:'Medium',   score:6  },
+  { id:8,  desc:'Search is case-sensitive',                                           severity:'Medium',   score:6  },
+  { id:9,  desc:'Checkout email field is type="text" — no format validation',        severity:'High',     score:8  },
+  { id:10, desc:'Phone field accepts letters (no numeric restriction)',               severity:'Medium',   score:6  },
+  { id:11, desc:'Delivery date allows past dates (no min attribute)',                 severity:'Medium',   score:6  },
+  { id:12, desc:'ZIP code has no maxlength — unlimited characters',                  severity:'Low',      score:4  },
+  { id:13, desc:'Product 4 (Smart TV) has broken image',                             severity:'Medium',   score:6  },
+  { id:14, desc:'Buy Now button invisible — white text on white background',         severity:'High',     score:8  },
+  { id:15, desc:'Support link opens in same tab (missing target="_blank")',          severity:'Low',      score:4  },
+  { id:16, desc:'Remember me label not linked to checkbox (missing for attribute)',  severity:'Low',      score:4  },
+  { id:17, desc:'Success message always shown even with validation errors',          severity:'High',     score:8  },
+  { id:18, desc:'No visual feedback when adding to cart',                            severity:'Low',      score:4  },
+  { id:19, desc:'Clear cart has no confirmation dialog',                             severity:'Medium',   score:6  },
+  { id:20, desc:'Footer shows © 2020 — current year is 2026',                       severity:'Low',      score:2  },
+];
+
+function getCheckedBugs() {
+  return bugMeta.filter(b => {
+    const cb = document.querySelector(`#bug-row-${b.id} input[type="checkbox"]`);
+    return cb && cb.checked;
+  });
+}
+
+function calcScore() {
+  return getCheckedBugs().reduce((s, b) => s + b.score, 0);
+}
+
+function getLevel(score) {
+  if (score >= 120) return 'Senior 🏆';
+  if (score >= 80)  return 'Semi-Senior ⭐';
+  if (score >= 40)  return 'Junior 🔰';
+  return 'Needs training';
+}
+
+function updateScore(checkbox, bugId) {
+  const row = document.getElementById(`bug-row-${bugId}`);
+  if (checkbox.checked) row.classList.add('found');
+  else row.classList.remove('found');
+
+  const score = calcScore();
+  document.getElementById('live-score').textContent = score;
+  document.getElementById('live-level').textContent = getLevel(score);
+}
+
+function exportPDF() {
+  const candidate = document.getElementById('candidate-name').value.trim() || 'N/A';
+  const date      = document.getElementById('eval-date').value.trim()      || new Date().toISOString().slice(0,10);
+  const score     = calcScore();
+  const level     = getLevel(score);
+  const found     = getCheckedBugs();
+
+  const rows = bugMeta.map(b => {
+    const isFound = found.some(c => c.id === b.id);
+    return `<tr>
+      <td>${b.id}</td>
+      <td>${b.desc}</td>
+      <td>${b.severity}</td>
+      <td style="text-align:center">${b.score}</td>
+      <td style="text-align:center;font-weight:bold;color:${isFound ? '#2e7d32' : '#c62828'}">${isFound ? 'YES' : 'NO'}</td>
+    </tr>`;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>QA Evaluation — ${candidate}</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 32px; color: #222; }
+    h1 { font-size: 1.4rem; margin-bottom: 4px; }
+    .meta { margin-bottom: 20px; font-size: 0.95rem; line-height: 1.8; }
+    .meta span { font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { background: #1a1a2e; color: #fff; padding: 8px 10px; text-align: left; }
+    td { padding: 6px 10px; border-bottom: 1px solid #ddd; }
+    tr:nth-child(even) td { background: #f5f5f5; }
+    .footer { margin-top: 16px; font-size: 0.85rem; color: #555; }
+    @media print { body { margin: 16px; } }
+  </style>
+</head>
+<body>
+  <h1>📋 QA Evaluation — TechStore</h1>
+  <div class="meta">
+    <div>👤 Candidate: <span>${candidate}</span></div>
+    <div>📅 Date: <span>${date}</span></div>
+    <div>🏅 Score: <span>${score} / 140 pts</span></div>
+    <div>🎖 Level: <span>${level}</span></div>
+  </div>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Description</th><th>Severity</th><th>Max Pts</th><th>Found</th></tr>
+    </thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="footer">Bugs found: <strong>${found.length} / 20</strong></div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  win.print();
+}
+
+function copyResults() {
+  const candidate = document.getElementById('candidate-name').value.trim() || 'N/A';
+  const date      = document.getElementById('eval-date').value.trim()      || new Date().toISOString().slice(0,10);
+  const score     = calcScore();
+  const level     = getLevel(score);
+  const found     = getCheckedBugs();
+
+  const lines = [
+    `📋 QA Evaluation — TechStore`,
+    `👤 Candidate : ${candidate}`,
+    `📅 Date      : ${date}`,
+    `🏅 Score     : ${score} / 140 pts`,
+    `🎖 Level     : ${level}`,
+    `🐛 Bugs found: ${found.length} / 20`,
+    '',
+    ...found.map(b => `  ✅ #${b.id} [${b.severity}] ${b.desc} (+${b.score}pts)`),
+  ];
+
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const btn = document.querySelector('.btn-copy-results');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+</script>
+</body>
+</html>
