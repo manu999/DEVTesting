@@ -1,0 +1,191 @@
+***
+
+# 📄 **Guía de Evaluación – Ejercicio .NET API**
+
+## 🎯 Objetivo
+
+Esta guía tiene como objetivo proporcionar criterios claros y consistentes para evaluar el desempeño de los candidatos durante el ejercicio técnico de integración API en .NET.
+
+El foco de la evaluación está en:
+
+* la capacidad de **análisis y debugging**
+* la correcta **comprensión de datos**
+* la construcción de una **solución funcional y clara**
+
+***
+
+# 🧠 **Criterios de Evaluación**
+
+Cada ítem debe evaluarse en una escala de:
+
+* **0 – No logrado**
+* **1 – Regular**
+* **2 – Bien**
+* **3 – Muy bien**
+
+***
+
+## 1. Ejecución inicial
+
+Capacidad de ejecutar el código y comenzar a trabajar sobre el problema.
+
+* 0: No logra ejecutar el código
+* 1: Necesita ayuda significativa
+* 2: Ejecuta con algunos inconvenientes
+* 3: Ejecuta sin problemas y rápidamente
+
+***
+
+## 2. Corrección del endpoint
+
+Identificación y corrección del endpoint incorrecto.
+
+* 0: No identifica el problema
+* 1: Lo detecta con ayuda
+* 2: Lo detecta de forma autónoma
+* 3: Lo detecta rápidamente y explica el error correctamente
+
+***
+
+## 3. Comprensión de la estructura JSON
+
+Capacidad de identificar que la respuesta no es una lista directa.
+
+* 0: No analiza la respuesta
+* 1: Sospecha pero no logra interpretarla
+* 2: Entiende la estructura con cierto esfuerzo
+* 3: Identifica correctamente el wrapper y explica por qué falla
+
+***
+
+## 4. Manejo del objeto contenedor (wrapper)
+
+Adaptación del código para mapear correctamente la respuesta.
+
+* 0: No logra resolverlo
+* 1: Solución incompleta o incorrecta
+* 2: Solución funcional
+* 3: Implementación clara y bien estructurada
+
+***
+
+## 5. Manejo de casing (nombres de propiedades)
+
+Identificación del problema entre nombres JSON y propiedades C#.
+
+* 0: No lo detecta
+* 1: Lo detecta pero no lo resuelve correctamente
+* 2: Lo resuelve usando opciones o cambios mínimos
+* 3: Explica claramente el problema y plantea una solución adecuada
+
+***
+
+## 6. Manejo del campo BirthDate
+
+Capacidad de identificar que el campo existe en la API y no en el modelo.
+
+* 0: No detecta el campo
+* 1: Lo detecta con ayuda
+* 2: Lo agrega y funciona correctamente
+* 3: Lo implementa correctamente y explica su integración
+
+***
+
+## 7. Mapping de datos
+
+Transformación de datos desde la API al modelo final.
+
+Incluye:
+
+* construcción de FullName
+
+* extracción de CompanyName
+
+* 0: No logra mapear
+
+* 1: Mapping parcial o incorrecto
+
+* 2: Mapping correcto
+
+* 3: Mapping claro, limpio y bien estructurado
+
+***
+
+## 8. Manejo de fechas
+
+Conversión y uso correcto de DateTime.
+
+* 0: No lo resuelve
+* 1: Manejo incorrecto o propenso a errores
+* 2: Conversión correcta
+* 3: Manejo sólido + buen formateo
+
+***
+
+## 9. Filtrado de datos
+
+Aplicación del filtro (usuarios nacidos después de 1990).
+
+* 0: No aplica el filtro
+* 1: Lógica incorrecta
+* 2: Filtro correcto
+* 3: Filtro claro, bien implementado
+
+***
+
+## 10. Ordenamiento
+
+Ordenamiento de resultados por fecha descendente.
+
+* 0: No ordena
+* 1: Orden incorrecto
+* 2: Orden correcto
+* 3: Orden claro y bien implementado
+
+***
+
+## 11. Calidad de código y uso de LINQ
+
+Claridad, simplicidad y buenas prácticas.
+
+* 0: Código confuso o incorrecto
+* 1: Solución funcional pero desordenada
+* 2: Código claro
+* 3: Uso correcto de LINQ y código limpio
+
+***
+
+# 🧮 **Interpretación del Puntaje Total**
+
+| Puntaje | Evaluación         |
+| ------- | ------------------ |
+| 0 – 11  | Nivel insuficiente |
+| 12 – 19 | Perfil borderline  |
+| 20 – 27 | Buen ajuste        |
+| 28 – 33 | Candidato fuerte   |
+
+***
+
+# 🗣️ **Aspectos cualitativos a observar**
+
+Además del puntaje, evaluar:
+
+* Cómo explica su razonamiento
+* Si valida hipótesis o prueba cosas a ciegas
+* Si inspecciona datos (ej: JSON) antes de actuar
+* Si mejora el código más allá de lo mínimo necesario
+
+***
+
+# ✅ **Conclusión**
+
+Esta evaluación permite medir no solo si el candidato llega a una solución funcional, sino también:
+
+* cómo aborda problemas reales
+* cómo estructura su pensamiento
+* cómo comunica decisiones técnicas
+
+Lo importante no es únicamente el resultado final, sino el proceso seguido para llegar a él.
+
+***
+
